@@ -100,7 +100,7 @@ async function POST(path,b){
   if(path==="/feedback"){ const t=top3(p), back="/booking/"+(b.booking||""); if(!t.length) return go("/dashboard");
     const ratings={}; let ok=true; t.forEach(r=>{const v=+b["r"+r.p.id]; if(v>=1&&v<=5) ratings[r.p.id]=v; else ok=false;});
     if(!ok) return go(back+"?fb=0&to=feedback");
-    const a=p.a; db.feedback.push({user_id:u.id,tester:u.name,created:now(),payload:{asked:a.concerns.map(c=>G.SHORT[c]).join(", ")+" · "+a.games.map(g=>G.GAMES[g]).join(", ")+" · "+G.STATE_NAME[a.state],top:t.map(r=>({id:r.p.id,name:r.p.name,fit:r.total})),ratings,book:["yes","maybe","no"].includes(b.book)?b.book:"",text:str(b.text,600)}});
+    const a=p.a; db.feedback.push({user_id:u.id,tester:u.name,created:now(),payload:{asked:a.concerns.map(c=>G.SHORT[c]).join(", ")+" · "+G.gameList(a).join(", ")+" · "+G.STATE_NAME[a.state],top:t.map(r=>({id:r.p.id,name:r.p.name,fit:r.total})),ratings,book:["yes","maybe","no"].includes(b.book)?b.book:"",text:str(b.text,600)}});
     save(); return go(back+"?fb=1&to=feedback"); }
   go("/dashboard");
 }

@@ -517,3 +517,13 @@ input[type=range]::-moz-range-thumb{box-shadow:0 0 0 1.5px var(--ink),0 4px 10px
 }
 .dark .hcard .muted,.dark .kind .muted{color:var(--muted)}
 .auth-side .eyebrow{color:rgba(243,240,232,.6)} .auth-side .eyebrow::before{background:var(--lime)}
+
+/* why-we-ask notes and the rationale table */
+.ask{font-size:.84rem;line-height:1.45;color:var(--muted);margin-top:2px}
+.ask summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:7px;font:500 .68rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent-text);-webkit-user-select:none;user-select:none}
+.ask summary::-webkit-details-marker{display:none}
+.ask summary::before{content:"";width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.2px currentColor;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%230b5c45' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M7 6.4v4M7 4v.1'/%3E%3C/svg%3E") center/14px}
+.ask[open] summary{color:var(--ink)}
+.ask p{margin:8px 0 0;padding:12px 14px;border-left:2px solid var(--lime);background:var(--fill);border-radius:0 12px 12px 0;animation:rise .35s var(--out)}
+.ration td{font-size:.9rem;line-height:1.4} .ration td:first-child{white-space:nowrap}
+.stats:has(.card.stat){grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px} .stats .card.stat{border-left:0;padding:24px}

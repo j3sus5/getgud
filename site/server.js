@@ -187,7 +187,7 @@ app.post("/feedback", needUser, h(async (req, res) => {
   top.forEach(r => { const v = +req.body["r" + r.p.id]; if (v >= 1 && v <= 5) ratings[r.p.id] = v; else ok = false; });
   if (!ok) return res.redirect(back + "?fb=0#feedback");
   const a = req.profile.a;
-  await store.addFeedback(req.user.id, req.user.name, { asked: a.concerns.map(c => GG.SHORT[c]).join(", ") + " · " + a.games.map(g => GG.GAMES[g]).join(", ") + " · " + GG.STATE_NAME[a.state], top: top.map(r => ({ id: r.p.id, name: r.p.name, fit: r.total })), ratings, book: ["yes", "maybe", "no"].includes(req.body.book) ? req.body.book : "", text: String(req.body.text || "").slice(0, 600) });
+  await store.addFeedback(req.user.id, req.user.name, { asked: a.concerns.map(c => GG.SHORT[c]).join(", ") + " · " + GG.gameList(a).join(", ") + " · " + GG.STATE_NAME[a.state], top: top.map(r => ({ id: r.p.id, name: r.p.name, fit: r.total })), ratings, book: ["yes", "maybe", "no"].includes(req.body.book) ? req.body.book : "", text: String(req.body.text || "").slice(0, 600) });
   res.redirect(back + "?fb=1#feedback");
 }));
 app.get("/dashboard", needUser, h(async (req, res) => {

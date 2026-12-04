@@ -38,7 +38,7 @@ const PERSONAS=[
 {label:"Mina, LoL pro thinking about retiring",sub:"Burnout and what comes after. Washington. Wants therapy.",acct:{name:"Mina",email:"mina@example.com"},a:{state:"WA",lang:"en",formats:["video"],level:"pro",games:["lol"],role:"Support",hours:60,concerns:["burnout","transition","mood","money"],top:"transition",duration:"year",impactPlay:4,impactLife:4,crisis:"no",care:"therapy",meds:false,budget:200,code:"",times:["evening","weekend"],gender:"woman",style:"talk"}},
 {label:"Dre, fighting game streamer",sub:"Chat harassment and wrecked sleep. New York. Tight budget.",acct:{name:"Dre",email:"dre@example.com"},a:{state:"NY",lang:"en",formats:["chat","video"],level:"streamer",games:["fgc","smash"],role:"",hours:45,concerns:["toxicity","sleep","mood"],top:"toxicity",duration:"months",impactPlay:3,impactLife:4,crisis:"no",care:"unsure",meds:false,budget:100,code:"",times:["late","weekend"],gender:"any",style:"any"}}
 ];
-const DEFAULT_A=()=>({state:"",lang:"en",formats:["video"],level:"",games:[],role:"",hours:25,concerns:[],top:"",duration:"",impactPlay:3,impactLife:2,crisis:"no",care:"unsure",meds:false,budget:120,code:"",times:[],gender:"any",style:"any"});
+const DEFAULT_A=()=>({state:"",lang:"en",formats:["video"],level:"",games:[],otherGame:"",role:"",hours:25,concerns:[],top:"",duration:"",impactPlay:3,impactLife:2,crisis:"no",care:"unsure",meds:false,budget:120,code:"",times:[],gender:"any",style:"any"});
 const DEFAULT_W=()=>({concerns:40,scene:20,schedule:15,budget:15,prefs:10});
 const PART_LABEL={concerns:"Your concerns",scene:"Knows your scene",schedule:"Schedule",budget:"Cost",prefs:"Preferences"};
 const byId=id=>P.find(p=>p.id===+id);
@@ -72,8 +72,10 @@ function score(p,a,mode,W){
   if(hits.length) why.push("Works with "+hits.map(c=>SHORT[c]).join(", "));
   if(a.top&&!p.spec.includes(a.top)) minus.push("Your top concern, "+SHORT[a.top]+", is not a listed specialty");
   const gm=a.games.filter(g=>p.games.includes(g)); const lv=p.levels.includes(a.level);
-  const scene=(gm.length?0.6:(p.games.length?0.1:0.25))+(lv?0.4:0);
-  if(gm.length) why.push("Knows "+gm.map(g=>GAMES[g]).join(", "));
+  const og=a.otherGame&&p.games.length&&p.games.some(g=>GAMES[g].toLowerCase().includes(a.otherGame.toLowerCase())||a.otherGame.toLowerCase().includes(GAMES[g].toLowerCase()));
+  const scene=(gm.length||og?0.6:(p.games.length?0.1:0.25))+(lv?0.4:0);
+  if(gm.length||og) why.push("Knows "+gm.map(g=>GAMES[g]).concat(og?[a.otherGame]:[]).join(", "));
+  else if(!p.games.length) why.push("Works across esports titles");
   if(lv) why.push("Has worked with "+LEVELS[a.level].toLowerCase()+" players");
   const ov=a.times.filter(t=>p.hrs.includes(t)); const schedule=a.times.length?ov.length/a.times.length:1;
   if(a.times.length&&ov.length) why.push("Open "+ov.map(t=>TIMES[t].toLowerCase()).join(" and "));
@@ -120,6 +122,7 @@ const fmtH=h=>{const ap=h>=12?"PM":"AM"; const x=h%12||12; return x+":00 "+ap;};
 const fmtD=d=>d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
 function nextOpen(p,booked){for(const d of days()){const s=slotsFor(p,d,[],booked).find(x=>!x.taken); if(s) return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+", "+fmtH(s.h);} return "No openings in the next two weeks";}
 const priceLine=(p,a)=>a&&covered(a)?"Covered by "+CODE:"$"+p.price+" per 50 min"+(p.slide?" · sliding scale":"");
+const gameList=a=>a.games.map(g=>g==="other"&&a.otherGame?a.otherGame:GAMES[g]);
 const initials=n=>n.replace(/^Dr\. /,"").split(" ").map(x=>x[0]).join("").slice(0,2);
 function cleanAnswers(x){ // validate anything coming from a client
   const d=DEFAULT_A(), a={}; x=x||{};
@@ -128,7 +131,7 @@ function cleanAnswers(x){ // validate anything coming from a client
   const num=(v,lo,hi,def)=>{v=Math.round(+v); return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):def;};
   a.state=(x.state==="INTL"||STATE_NAME[x.state])?x.state:""; a.lang=pick(x.lang,LANGS,"en");
   a.formats=many(x.formats,FORMATS); a.level=pick(x.level,LEVELS,""); a.games=many(x.games,GAMES);
-  a.role=String(x.role||"").slice(0,40); a.hours=num(x.hours,0,90,d.hours);
+  a.otherGame=a.games.includes("other")?String(x.otherGame||"").trim().slice(0,40):""; a.role=String(x.role||"").slice(0,40); a.hours=num(x.hours,0,90,d.hours);
   a.concerns=many(x.concerns,CONCERNS); a.top=a.concerns.includes(x.top)?x.top:(a.concerns[0]||"");
   a.duration=pick(x.duration,{weeks:1,months:1,year:1},""); a.impactPlay=num(x.impactPlay,1,5,3); a.impactLife=num(x.impactLife,1,5,2);
   a.crisis=x.crisis==="yes"?"yes":"no"; a.care=pick(x.care,{therapy:1,coaching:1,unsure:1},"unsure"); a.meds=!!x.meds;
@@ -137,5 +140,5 @@ function cleanAnswers(x){ // validate anything coming from a client
   return a;
 }
 const complete=a=>!!(a&&a.state&&a.formats.length&&a.level&&a.games.length&&a.concerns.length);
-Object.assign(root,{STATES,STATE_NAME,PSYPACT,CONCERNS,SHORT,GAMES,LEVELS,TIMES,HOURS,FORMATS,LANGS,MODS,CODE,P,PERSONAS,DEFAULT_A,DEFAULT_W,PART_LABEL,byId,covered,careMode,eligible,score,runMatch,days,dkey,fromKey,slotsFor,fmtH,fmtD,nextOpen,priceLine,initials,cleanAnswers,complete});
+Object.assign(root,{gameList,STATES,STATE_NAME,PSYPACT,CONCERNS,SHORT,GAMES,LEVELS,TIMES,HOURS,FORMATS,LANGS,MODS,CODE,P,PERSONAS,DEFAULT_A,DEFAULT_W,PART_LABEL,byId,covered,careMode,eligible,score,runMatch,days,dkey,fromKey,slotsFor,fmtH,fmtD,nextOpen,priceLine,initials,cleanAnswers,complete});
 })(typeof module!=="undefined"&&module.exports?module.exports:(window.GG={}));

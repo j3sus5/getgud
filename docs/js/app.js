@@ -69,50 +69,55 @@ function toggleChip(t){const f=t.dataset.field,val=t.dataset.val;
   if(t.dataset.multi==="1"){const arr=A[f],i=arr.indexOf(val); if(i>=0) arr.splice(i,1); else arr.push(val); if(f==="concerns"&&!arr.includes(A.top)) A.top=arr[0]||"";} else A[f]=val;}
 
 /* =========================== QUESTIONNAIRE =========================== */
+const ask=(t,src,href)=>`<details class="ask"><summary>Why we ask</summary><p>${t}${src?` <a href="${href}" target="_blank" rel="noopener">${src}</a>.`:""}</p></details>`;
 if(boot.page==="onboarding"){
   let step=0, err="", busy=false, dir="";
   const view=()=>{const a=A,s=step; let body="";
    if(s===0) body=`
     <h2>Where you are and how you want to talk</h2>
     <div class="two">
-     <label class="f" for="in-state">Where do you live?<span class="h">Therapists can only see clients in places where they hold a license.</span>
-      <select id="in-state" data-bind="state"><option value="">Choose a state</option>${G.STATES.map(([c,n])=>`<option value="${c}" ${a.state===c?"selected":""}>${n}</option>`).join("")}<option value="INTL" ${a.state==="INTL"?"selected":""}>Outside the US</option></select></label>
+     <label class="f" for="in-state">Where do you live?<span class="h">Therapists can only see clients in places where they hold a license. It also sets your time zone for the calendar.</span>
+      <select id="in-state" data-bind="state"><option value="">Choose a state</option>${G.STATES.map(([c,n])=>`<option value="${c}" ${a.state===c?"selected":""}>${n}</option>`).join("")}<option value="INTL" ${a.state==="INTL"?"selected":""}>Outside the US</option></select>${ask("State licensing is a hard rule. A licensed therapist may only treat clients located in a state where they hold a license, and psychologists in the PSYPACT compact may practice across member states. Coaches are not licensed, so location does not limit them. We also use it for your time zone and, later, in-person options.","PSYPACT","https://psypact.gov")}</label>
      <label class="f" for="in-lang">Session language<span class="h">The language you want to speak in sessions.</span>
-      <select id="in-lang" data-bind="lang">${Object.entries(G.LANGS).map(([k,v])=>`<option value="${k}" ${a.lang===k?"selected":""}>${v}</option>`).join("")}</select></label>
+      <select id="in-lang" data-bind="lang">${Object.entries(G.LANGS).map(([k,v])=>`<option value="${k}" ${a.lang===k?"selected":""}>${v}</option>`).join("")}</select>${ask("A hard rule. Therapy in a client's preferred language, and culturally adapted care in general, works better than care that is not. A meta-analysis of 76 studies found culturally adapted treatment was moderately more effective","Griner and Smith, 2006","https://doi.org/10.1037/0033-3204.43.4.531")}</label>
     </div>
-    <div class="q"><p class="ql">How do you want to meet?</p><p class="qh">Pick every option you are comfortable with.</p>${chips("formats",G.FORMATS,true)}</div>`;
+    <div class="q"><p class="ql">How do you want to meet?</p><p class="qh">Pick every option you are comfortable with.</p>${chips("formats",G.FORMATS,true)}${ask("A hard rule: a provider must offer at least one format you picked. Video therapy produces outcomes equivalent to in-person care across randomized trials, so starting virtual-first does not trade away quality","Fernandez et al., 2021","https://doi.org/10.1002/cpp.2594")}</div>`;
    if(s===1) body=`
     <h2>Your competitive life</h2>
-    <div class="q"><p class="ql">Where are you competing right now?</p>${chips("level",G.LEVELS,false)}</div>
-    <div class="q"><p class="ql">Which games?</p><p class="qh">Pick all that apply. Providers who know your title rank higher.</p>${chips("games",G.GAMES,true)}</div>
+    <div class="q"><p class="ql">Where are you competing right now?</p>${chips("level",G.LEVELS,false)}${ask("Stressors differ by level. Collegiate players juggle coursework and 3 to 10 hours of daily practice, while professionals face contracts, travel, and public losses. A provider who has worked at your level counts toward the Knows your scene score","DiFrancisco-Donoghue et al., 2019","https://doi.org/10.1136/bmjsem-2018-000467")}</div>
+    <div class="q"><p class="ql">Which games?</p><p class="qh">Pick all that apply. Providers who know your title rank higher.</p>${chips("games",G.GAMES,true)}
+     ${a.games.includes("other")?`<label class="f" for="in-og">Which game?<input type="text" id="in-og" data-bind="otherGame" value="${esc(a.otherGame)}" maxlength="40" placeholder="For example Tekken 8 or StarCraft II" autofocus></label>`:""}
+     ${ask("The client-therapist relationship is one of the strongest predictors of outcome, and shared context builds it faster. A provider who knows what a scrim block or a ranked reset feels like does not need it explained. This is 20% of the score by default","Flückiger et al., 2018","https://www.societyforpsychotherapy.org/wp-content/uploads/2018/10/Fluckiger-et-al-2018.pdf")}</div>
     <div class="two">
      <label class="f" for="in-role">Role or main, if you have one<span class="h">Optional. For example IGL, support, jungle.</span><input type="text" id="in-role" data-bind="role" value="${esc(a.role)}" maxlength="40"></label>
      <label class="f" for="in-hours"><span class="lr">Practice and play per week <output id="o-hours">${a.hours} hrs</output></span><input type="range" id="in-hours" data-bind="hours" data-out="o-hours" data-suffix=" hrs" min="0" max="90" step="1" value="${a.hours}"></label>
-    </div>`;
+    </div>
+    ${ask("Role and hours do not change the ranking. They go to the provider you book so the first session starts with context instead of a questionnaire. In a 313-player study, esports stressors predicted worse sleep and burnout, and hours are the quickest signal of load","Smith et al., 2022","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9027719/")}`;
    if(s===2) body=`
     <h2>What is going on</h2>
-    <div class="q"><p class="ql">What do you want help with?</p><p class="qh">Pick all that apply.</p>${chips("concerns",G.CONCERNS,true)}</div>
+    <div class="q"><p class="ql">What do you want help with?</p><p class="qh">Pick all that apply.</p>${chips("concerns",G.CONCERNS,true)}${ask("The biggest part of the score, 40% by default. Each concern is matched against a provider's listed specialties, and the one you mark as most important counts double. The list comes from what the esports research finds most often: losing, pressure to perform, team communication, sleep, burnout, and harassment","Leis et al., 2024","https://eprints.chi.ac.uk/id/eprint/7811/")}</div>
     ${a.concerns.length>1?`<div class="q"><p class="ql">Which one matters most right now?</p><p class="qh">It counts double when we rank providers.</p>${chips("top",Object.fromEntries(a.concerns.map(c=>[c,G.CONCERNS[c]])),false,"top")}</div>`:""}
     <div class="q"><p class="ql">How long has this been going on?</p>${chips("duration",{weeks:"A few weeks",months:"A few months",year:"A year or more"},false)}</div>
     <div class="two">
      <label class="f" for="in-ip"><span class="lr">How much is it hurting your play? <output id="o-ip">${a.impactPlay} of 5</output></span><input type="range" id="in-ip" data-bind="impactPlay" data-out="o-ip" data-suffix=" of 5" min="1" max="5" value="${a.impactPlay}"></label>
      <label class="f" for="in-il"><span class="lr">And life outside the game? <output id="o-il">${a.impactLife} of 5</output></span><input type="range" id="in-il" data-bind="impactLife" data-out="o-il" data-suffix=" of 5" min="1" max="5" value="${a.impactLife}"></label>
     </div>
+    ${ask("Duration and impact decide the type of care, the way a clinician's screening does. Standard screens such as the PHQ-9 end by asking how much the problem interferes with daily life. If you rate life impact 4 or 5, we show licensed clinicians only, because a coach is not trained to treat that","Kroenke et al., 2001","https://doi.org/10.1046/j.1525-1497.2001.016009606.x")}
     <div class="q"><p class="ql">Right now, are you in crisis or thinking about hurting yourself?</p>${chips("crisis",{no:"No",yes:"Yes"},false)}
      ${a.crisis==="yes"?`<div class="note safe"><b>Please reach out now. You do not have to wait for an appointment.</b> Call or text <b>988</b> in the US, or text <b>HOME to 741741</b>. Outside the US, <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> lists local lines. You can still continue here, and we will only show licensed clinicians.</div>`:""}</div>
     <div class="q"><p class="ql">What kind of help are you looking for?</p>
      ${chips("care",{therapy:"Therapy with a licensed clinician",coaching:"Mental performance coaching",unsure:"Not sure, help me choose"},false)}
-     <p class="qh">Therapy treats things like depression, anxiety, and insomnia. Coaching trains skills like focus and composure and cannot treat a mental health condition.</p></div>
+     <p class="qh">Therapy treats things like depression, anxiety, and insomnia. Coaching trains skills like focus and composure and cannot treat a mental health condition.</p>${ask("A Certified Mental Performance Consultant may train skills but may not diagnose or treat a mental health condition, so this is a hard rule rather than a preference. If you are unsure, your answers above decide, and you can change it on the matches page","AASP CMPC handbook","https://appliedsportpsych.org/site/assets/files/30025/3-24_cmpccandidatehandbook_web.pdf")}</div>
     <label class="check" for="in-meds"><input type="checkbox" id="in-meds" data-bindc="meds" ${a.meds?"checked":""}><span>I want to talk to someone who can prescribe medication.</span></label>`;
    if(s===3) body=`
     <h2>What works for you</h2>
-    <div class="q"><p class="ql">When can you do sessions?</p><p class="qh">Pick all that work. Times that fit are marked on the booking calendar.</p>${chips("times",G.TIMES,true)}</div>
+    <div class="q"><p class="ql">When can you do sessions?</p><p class="qh">Pick all that work. Times that fit are marked on the booking calendar.</p>${chips("times",G.TIMES,true)}${ask("15% of the score. Scrims run late and tournaments fall on weekends, so a provider with only weekday-morning hours will not be used however good the fit. Missed first appointments are the point where most people drop out of care","Swift et al., 2018","https://pubmed.ncbi.nlm.nih.gov/30091140/")}</div>
     <div class="two">
-     <label class="f" for="in-budget"><span class="lr">Most you can pay per session <output id="o-budget">$${a.budget}</output></span><input type="range" id="in-budget" data-bind="budget" data-out="o-budget" data-prefix="$" min="40" max="300" step="5" value="${a.budget}"><span class="h">Typical self-pay therapy in the US runs about $100 to $200 a session.</span></label>
+     <label class="f" for="in-budget"><span class="lr">Most you can pay per session <output id="o-budget">$${a.budget}</output></span><input type="range" id="in-budget" data-bind="budget" data-out="o-budget" data-prefix="$" min="40" max="300" step="5" value="${a.budget}"><span class="h">Typical self-pay therapy in the US runs about $100 to $200 a session.</span>${ask("15% of the score. Cost is the reason adults most often give for not getting mental health care they felt they needed. Providers over your budget lose points on a curve and get some back if they offer a sliding scale. A program code removes cost from the ranking entirely","SAMHSA NSDUH, 2022","https://www.samhsa.gov/data/report/2022-nsduh-annual-national-report")}</label>
      <label class="f" for="in-code">Team or school program code<span class="h">If your organization partners with GetGud, sessions are covered. Try <span class="mono">${G.CODE}</span>.</span><input type="text" id="in-code" data-bind="code" value="${esc(a.code)}" maxlength="24" autocapitalize="characters"></label>
     </div>
     <div class="q"><p class="ql">Do you have a preference for who you talk to?</p>${chips("gender",{any:"No preference",woman:"A woman",man:"A man",nonbinary:"A nonbinary provider"},false)}</div>
-    <div class="q"><p class="ql">What style suits you?</p>${chips("style",{any:"No preference",structured:"Structured, with drills and homework",talk:"Open conversation"},false)}</div>`;
+    <div class="q"><p class="ql">What style suits you?</p>${chips("style",{any:"No preference",structured:"Structured, with drills and homework",talk:"Open conversation"},false)}${ask("10% of the score. Across 53 studies and 16,000 clients, people whose stated preferences were accommodated were less likely to drop out and had better outcomes. Nothing here is required, so No preference is a fine answer","Swift et al., 2018","https://pubmed.ncbi.nlm.nih.gov/30091140/")}</div>`;
    return `<div class="stack-lg">
     <div class="stack" style="gap:10px"><p class="eyebrow">Athlete questionnaire · part ${s+1} of 4</p><div class="steps" aria-hidden="true">${[0,1,2,3].map(i=>`<span class="${i<=s?"on":""}"></span>`).join("")}</div></div>
     <div class="card stack-lg qcard ${dir}">${body}
@@ -131,7 +136,7 @@ if(boot.page==="onboarding"){
   app.addEventListener("click",e=>{const t=e.target.closest("[data-act]"); if(!t) return;
     switch(t.dataset.act){
       case "chip": { toggleChip(t); const f=t.dataset.field, sel=c=>t.dataset.multi==="1"?A[f].includes(c.dataset.val):A[f]===c.dataset.val;
-        if(err||f==="concerns"||f==="crisis"){ err=""; render(true); pop(app.querySelector('.chip[data-field="'+f+'"][data-val="'+t.dataset.val+'"]')); } // these change what is on the page
+        if(err||f==="concerns"||f==="crisis"||(f==="games"&&t.dataset.val==="other")){ err=""; render(true); pop(app.querySelector('.chip[data-field="'+f+'"][data-val="'+t.dataset.val+'"]')); } // these change what is on the page
         else t.parentNode.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",sel(c)));
         break; }
       case "back": err=""; step--; dir="bwd"; render(); break;
@@ -183,7 +188,7 @@ if(boot.page==="matches"){
   const view=()=>{const r=results(),cm=r.cm, auto=G.careMode(A,null).mode;
    return `<div class="stack-lg">
    <div class="stack" style="gap:8px"><p class="eyebrow">Your matches</p><h1 id="headline">${esc(boot.name)}, ${r.n===1?"1 provider fits":r.n+" providers fit"}.</h1>
-    <p class="muted">Ranked for ${A.concerns.map(c=>G.SHORT[c]).join(", ")} · ${A.games.map(g=>G.GAMES[g]).join(", ")} · ${G.LEVELS[A.level]} · ${G.STATE_NAME[A.state]}. <a href="/onboarding">Change my answers</a></p></div>
+    <p class="muted">Ranked for ${A.concerns.map(c=>G.SHORT[c]).join(", ")} · ${G.gameList(A).join(", ")} · ${G.LEVELS[A.level]} · ${G.STATE_NAME[A.state]}. <a href="/onboarding">Change my answers</a></p></div>
    <div class="mgrid">
     <aside class="side stack">
      <div class="card stack">
