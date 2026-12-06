@@ -45,7 +45,8 @@ function Hero() {
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline" className="h-13 rounded-none border-line-strong bg-transparent px-6 font-display text-base font-semibold uppercase tracking-wider">
-            <a href="#how">How it works</a>
+            {/* Plain href="#how" would be read as a route by the hash router, so scroll in JS instead. */}
+            <a href="#/" onClick={(e) => { e.preventDefault(); document.getElementById("how")?.scrollIntoView({ behavior: "smooth" }); }}>How it works</a>
           </Button>
         </div>
         <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">

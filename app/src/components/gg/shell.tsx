@@ -8,13 +8,14 @@ import { useNextStep, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export function Navbar({ minimal = false }: { minimal?: boolean }) {
-  const { account, reset } = useStore();
+  const { account, signOut: endSession } = useStore();
   const next = useNextStep();
   const loc = useLocation();
   const nav = useNavigate();
-  // React Router applies navigation as a transition. Clearing data in the same transition makes both land
-  // in one render; otherwise the current page's "must be signed in" guard fires first and sends you to /signup.
-  const signOut = () => startTransition(() => { nav("/"); reset(); });
+  // React Router applies navigation as a transition. Ending the session in the same transition makes both land
+  // in one render; otherwise the current page's "must be signed in" guard fires first and sends you to /signin.
+  // Signing out keeps the account, answers, and bookings so you can sign back in.
+  const signOut = () => startTransition(() => { nav("/"); endSession(); });
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-none">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
@@ -24,14 +25,21 @@ export function Navbar({ minimal = false }: { minimal?: boolean }) {
             {account ? (
               <>
                 <span className="hud hidden sm:inline">Signed in as {account.handle}</span>
-                <button type="button" onClick={signOut} className="hud hover:text-foreground">Sign out</button>
+                <Button size="sm" onClick={signOut} className="notch-sm rounded-none font-display font-semibold uppercase tracking-wider">
+                  Sign out
+                </Button>
               </>
             ) : (
-              loc.pathname !== "/signup" && (
-                <Button asChild size="sm" className="notch-sm rounded-none font-display font-semibold uppercase tracking-wider">
-                  <Link to={next}>Get matched</Link>
-                </Button>
-              )
+              <>
+                {loc.pathname !== "/signin" && (
+                  <Link to="/signin" className="hud px-1 py-2 hover:text-foreground">Sign in</Link>
+                )}
+                {loc.pathname !== "/signup" && (
+                  <Button asChild size="sm" className="notch-sm rounded-none font-display font-semibold uppercase tracking-wider">
+                    <Link to={next}>Get matched</Link>
+                  </Button>
+                )}
+              </>
             )}
           </nav>
         )}
@@ -58,6 +66,7 @@ export function Footer() {
           <p className="hud">Players</p>
           <Link className="block text-muted-foreground hover:text-foreground" to={next}>Get matched</Link>
           <Link className="block text-muted-foreground hover:text-foreground" to="/matches">Browse providers</Link>
+          <Link className="block text-muted-foreground hover:text-foreground" to="/signin">Sign in</Link>
         </div>
         <div className="space-y-2 text-sm">
           <p className="hud">Need help now?</p>

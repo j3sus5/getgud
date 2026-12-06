@@ -11,16 +11,15 @@ import { ProviderAvatar } from "@/components/gg/provider-card";
 import { primaryBtn } from "./Signup";
 import { useStore } from "@/lib/store";
 import { FORMATS, byId, tzLabel, type Format } from "@/lib/data";
-import { covered, dkey, fmtD, fmtH, nextDays, slotsFor } from "@/lib/match";
+import { careMode, covered, dkey, exclusion, fmtD, fmtH, nextDays, slotsFor } from "@/lib/match";
 import { cn } from "@/lib/utils";
 
 export default function Book() {
   const { id } = useParams();
   const p = byId(id ?? "");
-  const { answers: a, bookings, book } = useStore();
+  const { answers: a, taken: booked, book } = useStore();
   const nav = useNavigate();
-
-  const booked = useMemo(() => new Set(bookings.map((b) => `${b.providerId}|${b.date}|${b.hour}`)), [bookings]);
+  const [err, setErr] = useState("");
   const days = useMemo(() => nextDays(14), []);
   const openDays = useMemo(
     () => (p ? days.filter((d) => slotsFor(p, d, a, booked).some((s) => !s.taken)) : []),
@@ -33,14 +32,17 @@ export default function Book() {
   const [note, setNote] = useState("");
 
   if (!p) return <Navigate to="/matches" replace />;
+  // Ruled out by your answers (e.g. not licensed in your state)? Booking isn't allowed — back to their profile.
+  if (exclusion(p, a, careMode(a).mode)) return <Navigate to={`/provider/${p.id}`} replace />;
   const slots = day ? slotsFor(p, day, a, booked) : [];
   const isCovered = covered(a);
   const fmtOptions = p.formats.map((f) => [f, FORMATS[f]] as [Format, string]);
 
   const confirm = () => {
     if (!day || hour == null) return;
-    const b = book({ providerId: p.id, date: dkey(day), hour, format: fmt, covered: isCovered, price: isCovered ? 0 : p.price, note: note.trim() });
-    nav(`/confirmed/${b.id}`);
+    const r = book({ providerId: p.id, date: dkey(day), hour, format: fmt, covered: isCovered, price: isCovered ? 0 : p.price, note: note.trim() });
+    if (r.error || !r.booking) { setErr(r.error ?? "Couldn't book that time."); setHour(null); return; }
+    nav(`/confirmed/${r.booking.id}`);
   };
 
   return (
@@ -63,7 +65,8 @@ export default function Book() {
             <Calendar
               mode="single"
               selected={day}
-              onSelect={(d) => { setDay(d); setHour(null); }}
+              // Tapping the already-selected day would clear it (day-picker default); keep it selected instead.
+              onSelect={(d) => { if (!d) return; setDay(d); setHour(null); }}
               disabled={(d) => !openDays.some((o) => dkey(o) === dkey(d))}
               startMonth={days[0]}
               endMonth={days[days.length - 1]}
@@ -87,7 +90,7 @@ export default function Book() {
                   type="button"
                   disabled={s.taken}
                   aria-pressed={hour === s.h}
-                  onClick={() => setHour(s.h)}
+                  onClick={() => { setHour(s.h); setErr(""); }}
                   className={cn(
                     "relative h-12 border font-display text-base font-semibold tabnum",
                     s.taken && "cursor-not-allowed border-border/50 text-muted-foreground/40 line-through",
@@ -131,6 +134,7 @@ export default function Book() {
           </p>
           {a.age === "u18" && <p className="mt-2 text-xs text-amber">Under 18: we'll email a guardian consent form before your first session.</p>}
         </section>
+        {err && <p role="alert" className="mt-3 border-l-2 border-amber bg-amber-soft px-3 py-2 text-sm text-amber">{err}</p>}
         <div className="mt-3"><PrivacyNote /></div>
 
         <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background p-3 md:static md:mt-6 md:border-0 md:p-0">

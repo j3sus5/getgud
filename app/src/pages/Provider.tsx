@@ -117,9 +117,13 @@ export default function Provider() {
               <p className="font-bold">{priceLine(p, a)}</p>
               <p className="truncate text-muted-foreground">{n ? `Next: ${fmtD(n.d, true)}, ${fmtH(n.h)}` : "Full for 2 weeks"}</p>
             </div>
-            <Button asChild size="lg" className={primaryBtn + " w-auto px-6"} disabled={!!ex}>
-              <Link to={`/book/${p.id}`}>See times <ArrowRight className="size-5" /></Link>
-            </Button>
+            {ex ? (
+              <Button size="lg" className={primaryBtn + " w-auto px-6"} disabled>Not available</Button>
+            ) : (
+              <Button asChild size="lg" className={primaryBtn + " w-auto px-6"}>
+                <Link to={`/book/${p.id}`}>See times <ArrowRight className="size-5" /></Link>
+              </Button>
+            )}
           </div>
         </div>
       </Page>

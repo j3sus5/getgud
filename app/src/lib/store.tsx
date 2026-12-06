@@ -1,58 +1,66 @@
-/* App state, saved in this browser's localStorage. Everything is simulated:
-   no server, no real accounts, payments, emails, or video calls. */
+/* React state for the signed-in player. All reads/writes go through the backend module (./db).
+   Everything is simulated: no real payments, emails, or video calls. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { DEFAULT_ANSWERS, part1Done, part2Done, type Answers } from "./answers";
+import { api, type Account, type Booking, type Session } from "./db";
 
-export type Account = { name: string; email: string; handle: string };
-export type Booking = {
-  id: string;
-  providerId: number;
-  date: string; // YYYY-MM-DD, user's local calendar
-  hour: number; // user's local hour
-  format: "video" | "phone" | "chat";
-  covered: boolean;
-  price: number;
-  note: string;
-  createdAt: number;
-};
+export type { Account, Booking };
 
-type State = { account: Account | null; answers: Answers; bookings: Booking[] };
-const KEY = "getgud.v2";
-const empty = (): State => ({ account: null, answers: DEFAULT_ANSWERS(), bookings: [] });
-
-function load(): State {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return empty();
-    const s = JSON.parse(raw);
-    return { ...empty(), ...s, answers: { ...DEFAULT_ANSWERS(), ...(s.answers || {}) } };
-  } catch {
-    return empty();
-  }
-}
-
-type Ctx = State & {
-  signUp: (a: Account) => void;
+type Ctx = {
+  account: Account | null;
+  answers: Answers;
+  bookings: Booking[];
+  /** Taken slots across ALL accounts, so two players can't book the same time. */
+  taken: Set<string>;
+  signUp: (f: { name: string; handle: string; email: string; password: string }) => Promise<{ error?: string; field?: string }>;
+  signIn: (email: string, password: string) => Promise<{ error?: string }>;
+  signOut: () => void;
   setAnswers: (patch: Partial<Answers>) => void;
-  book: (b: Omit<Booking, "id" | "createdAt">) => Booking;
-  reset: () => void;
+  book: (b: Omit<Booking, "id" | "createdAt">) => { booking?: Booking; error?: string };
 };
 const StoreCtx = createContext<Ctx | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [s, setS] = useState<State>(load);
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(s)); }, [s]);
+  const [me, setMe] = useState<Session | null>(() => api.me());
+  const [taken, setTaken] = useState<Set<string>>(() => api.takenSlots());
+  const refresh = useCallback(() => { setMe(api.me()); setTaken(api.takenSlots()); }, []);
 
-  const signUp = useCallback((account: Account) => setS((x) => ({ ...x, account })), []);
-  const setAnswers = useCallback((patch: Partial<Answers>) => setS((x) => ({ ...x, answers: { ...x.answers, ...patch } })), []);
-  const book = useCallback((b: Omit<Booking, "id" | "createdAt">) => {
-    const nb: Booking = { ...b, id: "GG-" + Math.random().toString(36).slice(2, 7).toUpperCase(), createdAt: Date.now() };
-    setS((x) => ({ ...x, bookings: [...x.bookings, nb] }));
-    return nb;
+  // Keep tabs in sync: signing in/out or booking in one tab updates the others.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => { if (e.key === null || e.key.startsWith("getgud.")) refresh(); };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [refresh]);
+
+  const signUp = useCallback<Ctx["signUp"]>(async (f) => {
+    const r = await api.register(f);
+    if (!r.ok) return { error: r.error, field: r.field };
+    setMe(r.data);
+    return {};
   }, []);
-  const reset = useCallback(() => setS(empty()), []);
+  const signIn = useCallback<Ctx["signIn"]>(async (email, password) => {
+    const r = await api.login(email, password);
+    if (!r.ok) return { error: r.error };
+    setMe(r.data);
+    return {};
+  }, []);
+  const signOut = useCallback(() => { api.logout(); setMe(null); }, []);
+  const setAnswers = useCallback((patch: Partial<Answers>) => {
+    const a = api.saveAnswers(patch);
+    if (a) setMe((m) => (m ? { ...m, answers: a } : m));
+  }, []);
+  const book = useCallback<Ctx["book"]>((b) => {
+    const r = api.book(b);
+    refresh();
+    return r.ok ? { booking: r.data } : { error: r.error };
+  }, [refresh]);
 
-  const v = useMemo(() => ({ ...s, signUp, setAnswers, book, reset }), [s, signUp, setAnswers, book, reset]);
+  const v = useMemo<Ctx>(() => ({
+    account: me?.account ?? null,
+    answers: me?.answers ?? DEFAULT_ANSWERS(),
+    bookings: me?.bookings ?? [],
+    taken, signUp, signIn, signOut, setAnswers, book,
+  }), [me, taken, signUp, signIn, signOut, setAnswers, book]);
   return <StoreCtx.Provider value={v}>{children}</StoreCtx.Provider>;
 }
 

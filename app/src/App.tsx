@@ -4,7 +4,7 @@ import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-d
 import { StoreProvider, useNextStep, useStore } from "@/lib/store";
 import { part1Done, part2Done } from "@/lib/answers";
 import Landing from "@/pages/Landing";
-import { Signup, Welcome } from "@/pages/Signup";
+import { Signin, Signup, Welcome } from "@/pages/Signup";
 import { Career, Personal } from "@/pages/Questionnaire";
 import Matches from "@/pages/Matches";
 import Provider from "@/pages/Provider";
@@ -20,7 +20,9 @@ function ScrollTop() {
 /** Sends people back to the step they skipped. */
 function Need({ account, answers, children }: { account?: boolean; answers?: boolean; children: ReactNode }) {
   const s = useStore();
-  if (account && !s.account) return <Navigate to="/signup" replace />;
+  const loc = useLocation();
+  // Signed out (or session ended): sign in, then come straight back to this page.
+  if (account && !s.account) return <Navigate to="/signin" replace state={{ from: loc.pathname }} />;
   if (answers && !part1Done(s.answers)) return <Navigate to="/q/personal" replace />;
   if (answers && !part2Done(s.answers)) return <Navigate to="/q/career" replace />;
   return <>{children}</>;
@@ -33,6 +35,20 @@ function SignupGate() {
   return account ? <Navigate to={next === "/q/personal" ? "/welcome" : next} replace /> : <Signup />;
 }
 
+/** Already signed in? Skip the sign-in form. */
+function SigninGate() {
+  const { account } = useStore();
+  const loc = useLocation() as { state?: { from?: string } };
+  // Same target as the Sign in form uses after success, so whichever runs first lands in the same place.
+  return account ? <Navigate to={loc.state?.from || "/continue"} replace /> : <Signin />;
+}
+
+/** "Continue" = the first step this player hasn't finished. */
+function Continue() {
+  const next = useNextStep();
+  return <Navigate to={next === "/q/personal" ? "/welcome" : next} replace />;
+}
+
 export default function App() {
   return (
     <StoreProvider>
@@ -41,6 +57,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />                                                     {/* 1 */}
           <Route path="/signup" element={<SignupGate />} />                                                {/* 2 */}
+          <Route path="/signin" element={<SigninGate />} />
+          <Route path="/continue" element={<Continue />} />
           <Route path="/welcome" element={<Need account><Welcome /></Need>} />                         {/* 3 */}
           <Route path="/q/personal" element={<Need account><Personal /></Need>} />                     {/* 4 */}
           <Route path="/q/career" element={<Need account><Career /></Need>} />                         {/* 5 */}
