@@ -1,7 +1,7 @@
 /* Routes, in flow order. HashRouter so the static build works on GitHub Pages. */
 import { useEffect, type ReactNode } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { StoreProvider, useStore } from "@/lib/store";
+import { StoreProvider, useNextStep, useStore } from "@/lib/store";
 import { part1Done, part2Done } from "@/lib/answers";
 import Landing from "@/pages/Landing";
 import { Signup, Welcome } from "@/pages/Signup";
@@ -26,6 +26,13 @@ function Need({ account, answers, children }: { account?: boolean; answers?: boo
   return <>{children}</>;
 }
 
+/** Already signed up? Skip the sign-up form and continue where you left off. */
+function SignupGate() {
+  const { account } = useStore();
+  const next = useNextStep();
+  return account ? <Navigate to={next === "/q/personal" ? "/welcome" : next} replace /> : <Signup />;
+}
+
 export default function App() {
   return (
     <StoreProvider>
@@ -33,7 +40,7 @@ export default function App() {
         <ScrollTop />
         <Routes>
           <Route path="/" element={<Landing />} />                                                     {/* 1 */}
-          <Route path="/signup" element={<Signup />} />                                                {/* 2 */}
+          <Route path="/signup" element={<SignupGate />} />                                                {/* 2 */}
           <Route path="/welcome" element={<Need account><Welcome /></Need>} />                         {/* 3 */}
           <Route path="/q/personal" element={<Need account><Personal /></Need>} />                     {/* 4 */}
           <Route path="/q/career" element={<Need account><Career /></Need>} />                         {/* 5 */}

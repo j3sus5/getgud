@@ -1,7 +1,7 @@
 /* App state, saved in this browser's localStorage. Everything is simulated:
    no server, no real accounts, payments, emails, or video calls. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { DEFAULT_ANSWERS, type Answers } from "./answers";
+import { DEFAULT_ANSWERS, part1Done, part2Done, type Answers } from "./answers";
 
 export type Account = { name: string; email: string; handle: string };
 export type Booking = {
@@ -60,4 +60,13 @@ export function useStore() {
   const c = useContext(StoreCtx);
   if (!c) throw new Error("useStore outside StoreProvider");
   return c;
+}
+
+/** Where a "Get matched" button should take this player: the first step they haven't finished. */
+export function useNextStep(): string {
+  const { account, answers } = useStore();
+  if (!account) return "/signup";
+  if (!part1Done(answers)) return "/q/personal";
+  if (!part2Done(answers)) return "/q/career";
+  return "/matches";
 }

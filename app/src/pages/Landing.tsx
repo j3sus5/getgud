@@ -8,6 +8,7 @@ import { ProviderCard } from "@/components/gg/provider-card";
 import { PROVIDERS } from "@/lib/data";
 import { DEFAULT_ANSWERS } from "@/lib/answers";
 import { score } from "@/lib/match";
+import { useNextStep } from "@/lib/store";
 
 const THOUGHTS = [
   "Missed the clutch.",
@@ -21,6 +22,7 @@ const THOUGHTS = [
 ];
 
 function Hero() {
+  const next = useNextStep();
   return (
     <section className="grid-bg relative border-b">
       <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/80 to-background" />
@@ -38,7 +40,7 @@ function Hero() {
         </p>
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
           <Button asChild size="lg" className="notch h-13 rounded-none px-7 font-display text-base font-bold uppercase tracking-wider">
-            <Link to="/signup">
+            <Link to={next}>
               Get matched — free <ArrowRight className="size-5" />
             </Link>
           </Button>
@@ -58,6 +60,7 @@ function Hero() {
 }
 
 export default function Landing() {
+  const next = useNextStep();
   const demoA = { ...DEFAULT_ANSWERS(), state: "TX", games: ["valorant" as const], level: "varsity" as const, concerns: ["tilt" as const, "perf" as const], top: "tilt" as const, times: ["late" as const] };
   const sample = score(PROVIDERS[0], demoA, "either");
 
@@ -141,7 +144,7 @@ export default function Landing() {
         <div className="notch flex flex-col items-start gap-5 bg-primary p-7 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-10">
           <h2 className="text-3xl uppercase">Ready up.</h2>
           <Button asChild size="lg" className="h-13 rounded-none bg-background px-7 font-display text-base font-bold uppercase tracking-wider text-foreground hover:bg-background/90">
-            <Link to="/signup">Get matched — free <ArrowRight className="size-5" /></Link>
+            <Link to={next}>Get matched — free <ArrowRight className="size-5" /></Link>
           </Button>
         </div>
       </section>

@@ -1,27 +1,35 @@
 /* Navbar + footer. Footer layout adapted from Watermelon footer-1 (newsletter removed, crisis line added). */
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LifeBuoy, ShieldCheck } from "lucide-react";
-import type { ReactNode } from "react";
+import { startTransition, type ReactNode } from "react";
 import { Logo } from "./brand";
 import { Button } from "@/components/ui/button";
-import { useStore } from "@/lib/store";
+import { useNextStep, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export function Navbar({ minimal = false }: { minimal?: boolean }) {
-  const { account } = useStore();
+  const { account, reset } = useStore();
+  const next = useNextStep();
   const loc = useLocation();
+  const nav = useNavigate();
+  // React Router applies navigation as a transition. Clearing data in the same transition makes both land
+  // in one render; otherwise the current page's "must be signed in" guard fires first and sends you to /signup.
+  const signOut = () => startTransition(() => { nav("/"); reset(); });
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-none">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
         <Logo />
         {!minimal && (
-          <nav className="flex items-center gap-2">
+          <nav className="flex items-center gap-3">
             {account ? (
-              <span className="hud hidden sm:inline">Signed in as {account.handle}</span>
+              <>
+                <span className="hud hidden sm:inline">Signed in as {account.handle}</span>
+                <button type="button" onClick={signOut} className="hud hover:text-foreground">Sign out</button>
+              </>
             ) : (
               loc.pathname !== "/signup" && (
                 <Button asChild size="sm" className="notch-sm rounded-none font-display font-semibold uppercase tracking-wider">
-                  <Link to="/signup">Get matched</Link>
+                  <Link to={next}>Get matched</Link>
                 </Button>
               )
             )}
@@ -33,6 +41,7 @@ export function Navbar({ minimal = false }: { minimal?: boolean }) {
 }
 
 export function Footer() {
+  const next = useNextStep();
   return (
     <footer className="mt-auto border-t">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-[1.4fr_1fr_1fr]">
@@ -47,7 +56,7 @@ export function Footer() {
         </div>
         <div className="space-y-2 text-sm">
           <p className="hud">Players</p>
-          <Link className="block text-muted-foreground hover:text-foreground" to="/signup">Get matched</Link>
+          <Link className="block text-muted-foreground hover:text-foreground" to={next}>Get matched</Link>
           <Link className="block text-muted-foreground hover:text-foreground" to="/matches">Browse providers</Link>
         </div>
         <div className="space-y-2 text-sm">
