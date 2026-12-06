@@ -4,6 +4,7 @@ import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-d
 import { StoreProvider, useNextStep, useStore } from "@/lib/store";
 import { part1Done, part2Done } from "@/lib/answers";
 import Landing from "@/pages/Landing";
+import Research from "@/pages/Research";
 import { Signin, Signup, Welcome } from "@/pages/Signup";
 import { Career, Personal } from "@/pages/Questionnaire";
 import Matches from "@/pages/Matches";
@@ -67,6 +68,7 @@ export default function App() {
           <Route path="/book/:id" element={<Need account answers><Book /></Need>} />                   {/* 8–9 */}
           <Route path="/confirmed/:id" element={<Need account><Confirmed /></Need>} />                 {/* 10 */}
           <Route path="/all-set/:id" element={<Need account><AllSet /></Need>} />                      {/* 11 */}
+          <Route path="/research" element={<Research />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </HashRouter>

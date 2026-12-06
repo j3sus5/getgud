@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChipGroup, Field, PrivacyNote, Scale, Section } from "@/components/gg/form";
+import { ChipGroup, Field, PrivacyNote, Scale, Section, WhyWeAsk } from "@/components/gg/form";
 import { Stepper } from "@/components/gg/stepper";
 import { Footer, Navbar, Page } from "@/components/gg/shell";
 import { primaryBtn } from "./Signup";
@@ -59,7 +59,7 @@ export function Personal() {
             {/* WHY: clinicians can only see clients in states where they're licensed; location also gives your time zone,
                 and leaves room for in-person sessions later.
                 MATCH: FILTER on licence (direct or PSYPACT) + sets the time zone for availability and the calendar. */}
-            <Field label="Where are you based right now?" hint="Where you'll be for most sessions. We use it for licensing and your time zone.">
+            <Field why="state" label="Where are you based right now?" hint="Where you'll be for most sessions. We use it for licensing and your time zone.">
               <Select value={a.state} onValueChange={(v) => setAnswers({ state: v })}>
                 <SelectTrigger className="!h-12 w-full rounded-none border-border bg-card text-base">
                   <SelectValue placeholder="Choose a state" />
@@ -74,12 +74,12 @@ export function Personal() {
 
             {/* WHY: under-18 players need a guardian to consent to care.
                 MATCH: FLAG — no matching effect. Only adds a consent note at booking. */}
-            <Field label="Age">
+            <Field why="age" label="Age">
               <ChipGroup options={AGES} value={a.age} onChange={(v) => setAnswers({ age: v })} />
             </Field>
 
             {/* WHY: therapy only works if you can say exactly what you mean.  MATCH: FILTER on provider languages. */}
-            <Field label="Session language">
+            <Field why="lang" label="Session language">
               <ChipGroup options={LANGS} value={a.lang} onChange={(v) => setAnswers({ lang: v })} />
             </Field>
           </Section>
@@ -87,13 +87,13 @@ export function Personal() {
           <Section title="When & how">
             {/* WHY: some players can't talk out loud in a team house or hotel room.  Video is pre-selected (virtual by default).
                 MATCH: FILTER — providers offering none of these are hidden. */}
-            <Field label="Session types you're OK with" hint="Pick all that work. Every session is virtual.">
+            <Field why="formats" label="Session types you're OK with" hint="Pick all that work. Every session is virtual.">
               <ChipGroup multi options={FORMATS} value={a.formats} onChange={(v) => setAnswers({ formats: v })} />
             </Field>
 
             {/* WHY: scrim blocks and match days eat most of the day.
                 MATCH: SCORE (Availability 15%) — overlap with provider hours, converted into your time zone. */}
-            <Field label="When are you usually free?" hint="Your local time. Pick all that work.">
+            <Field why="times" label="When are you usually free?" hint="Your local time. Pick all that work.">
               <ChipGroup multi options={TIMES} value={a.times} onChange={(v) => setAnswers({ times: v })} />
             </Field>
           </Section>
@@ -101,7 +101,7 @@ export function Personal() {
           <Section title="Cost & fit">
             {/* WHY: cost is the #1 reason people stop going.
                 MATCH: SCORE (Cost 15%) — full points at/under budget, falls off when over; ignored if your org covers you. */}
-            <Field label="Most you'd pay per session" hint="If your org or school has a GetGud partnership, you'll add the code in the next part and pay $0.">
+            <Field why="budget" label="Most you'd pay per session" hint="If your org or school has a GetGud partnership, you'll add the code in the next part and pay $0.">
               <div className="flex items-center gap-4">
                 <input
                   type="range" min={40} max={300} step={10} value={a.budget}
@@ -119,7 +119,7 @@ export function Personal() {
             </Field>
 
             {/* WHY: some want drills and homework, some want space to talk.  MATCH: SCORE (Preferences 10%). */}
-            <Field label="Session style" optional>
+            <Field why="prefs" label="Session style" optional>
               <ChipGroup options={{ any: "No preference", structured: "Structured, with drills", talk: "Talk it through" }} value={a.style} onChange={(v) => setAnswers({ style: v })} />
             </Field>
           </Section>
@@ -166,7 +166,7 @@ export function Career() {
           <Section title="Career" kicker="Part 2 of 2">
             {/* WHY: a provider who knows your title gets "we threw a 12-3 lead" without explanation.
                 MATCH: SCORE (Esports experience 20%). "Other" opens a text box; that text is matched against provider game lists. */}
-            <Field label="What do you play competitively?" hint="Pick all that apply.">
+            <Field why="games" label="What do you play competitively?" hint="Pick all that apply.">
               <ChipGroup multi options={games} value={a.games} onChange={(v: Answers["games"]) => setAnswers({ games: v, otherGame: v.includes("other") ? a.otherGame : "" })} />
               {a.games.includes("other") && (
                 <Input
@@ -183,7 +183,7 @@ export function Career() {
 
             {/* WHY: a contracted pro and a high-school club player face different pressure.
                 MATCH: SCORE (Esports experience 20%) — provider has worked with your level. */}
-            <Field label="Experience level">
+            <Field why="level" label="Experience level">
               <Select value={a.level} onValueChange={(v) => setAnswers({ level: v as Answers["level"] })}>
                 <SelectTrigger className="!h-12 w-full rounded-none border-border bg-card text-base"><SelectValue placeholder="Choose one" /></SelectTrigger>
                 <SelectContent className="rounded-none">
@@ -205,13 +205,13 @@ export function Career() {
 
             {/* WHY: the business model — orgs/schools subscribe, players book at $0.
                 MATCH: SCORE (Cost) — valid code = full cost points for every provider + "Covered by your org". */}
-            <Field label="Partner code" optional hint={`From your org or school. For the demo, use ${PARTNER_CODE}.`}>
+            <Field why="code" label="Partner code" optional hint={`From your org or school. For the demo, use ${PARTNER_CODE}.`}>
               <Input className={inputCls + " uppercase"} value={a.code} onChange={(e) => setAnswers({ code: e.target.value })} placeholder="XXXX-XXXX" />
               {covered(a) && <p className="text-sm font-bold text-primary">Code accepted — sessions are covered by your program.</p>}
             </Field>
 
             {/* WHY: very high hours are an early burnout/sleep signal.  MATCH: FLAG — no matching effect; context for provider. */}
-            <Field label={`Hours of play per week: ${a.hoursPerWeek}${a.hoursPerWeek >= 90 ? "+" : ""}`}>
+            <Field why="role" label={`Hours of play per week: ${a.hoursPerWeek}${a.hoursPerWeek >= 90 ? "+" : ""}`}>
               <input type="range" min={0} max={90} step={5} value={a.hoursPerWeek} onChange={(e) => setAnswers({ hoursPerWeek: +e.target.value })} className="h-11 w-full accent-[var(--primary)]" aria-label="Hours per week" />
             </Field>
           </Section>
@@ -220,7 +220,7 @@ export function Career() {
             {/* WHY: the core of the match.
                 MATCH: SCORE (Care needed 40%) — share of your concerns on their specialty list, top concern x2.
                 "Feeling down or hopeless" also FILTERS to licensed clinicians only. */}
-            <Field label="What's weighing on you?" hint="Pick all that apply.">
+            <Field why="concerns" label="What's weighing on you?" hint="Pick all that apply.">
               <ChipGroup
                 multi
                 cols={1}
@@ -246,13 +246,13 @@ export function Career() {
             </Field>
 
             {/* WHY: high impact outside the game is a clinical signal.  MATCH: FILTER — 4–5 = licensed clinicians only. */}
-            <Field label="How much is it affecting life outside the game?">
+            <Field why="impact" label="How much is it affecting life outside the game?">
               <Scale value={a.impactLife} onChange={(n) => setAnswers({ impactLife: n })} low="Barely" high="A lot" />
             </Field>
 
             {/* WHY: therapy and performance coaching are different services.
                 MATCH: FILTER — "Therapy" hides coaches; "Coaching" ranks CMPCs first; "Not sure" shows both. */}
-            <Field label="What kind of help do you want?">
+            <Field why="care" label="What kind of help do you want?">
               <ChipGroup
                 cols={1}
                 options={{
@@ -270,10 +270,11 @@ export function Career() {
               <span className="text-sm">I'd like to talk about medication</span>
               <Switch checked={a.meds} onCheckedChange={(v) => setAnswers({ meds: v })} />
             </label>
+            <div className="-mt-3"><WhyWeAsk k="meds" /></div>
 
             {/* WHY: safety first. A booking days away is not crisis care.
                 MATCH: FILTER — "yes" shows crisis lines now and limits matches to licensed clinicians. */}
-            <Field label="Are you thinking about hurting yourself, or in crisis right now?">
+            <Field why="crisis" label="Are you thinking about hurting yourself, or in crisis right now?">
               <ChipGroup options={{ no: "No", yes: "Yes" }} value={a.crisis} onChange={(v) => setAnswers({ crisis: v })} />
               {a.crisis === "yes" && (
                 <div role="alert" className="mt-2 border border-amber bg-amber-soft p-4 text-sm">

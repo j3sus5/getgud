@@ -67,6 +67,7 @@ export function Footer() {
           <Link className="block text-muted-foreground hover:text-foreground" to={next}>Get matched</Link>
           <Link className="block text-muted-foreground hover:text-foreground" to="/matches">Browse providers</Link>
           <Link className="block text-muted-foreground hover:text-foreground" to="/signin">Sign in</Link>
+          <Link className="block text-muted-foreground hover:text-foreground" to="/research">The research</Link>
         </div>
         <div className="space-y-2 text-sm">
           <p className="hud">Need help now?</p>

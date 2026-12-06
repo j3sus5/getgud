@@ -89,6 +89,9 @@ export default function Landing() {
             <p className="text-foreground">
               GetGud providers are licensed clinicians and certified performance coaches who already speak esports. No explaining what an IGL is.
             </p>
+            <Link to="/research" className="hud inline-flex items-center gap-1.5 text-primary hover:text-foreground">
+              78.7% of pro FPS players screened for anxiety or depression — see the research <ArrowRight className="size-3.5" />
+            </Link>
           </div>
         </div>
       </section>

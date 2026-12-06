@@ -2,6 +2,7 @@
    Layout: class label + match rating (top), initials avatar, name/credentials,
    "why this match" line, stat rows (like a player card), and tags. */
 import { BadgeCheck, Gamepad2, Clock, Wallet, Video } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { GAMES, FORMATS, type Provider } from "@/lib/data";
 import { fmtD, fmtH, nextOpen, priceLine, type MatchResult } from "@/lib/match";
@@ -9,26 +10,29 @@ import type { Answers } from "@/lib/answers";
 import { initials } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
-/* Six grayscale patterns so avatars differ without adding colors. */
-const PATTERNS = [
-  "repeating-linear-gradient(45deg, #2a302c 0 2px, transparent 2px 9px)",
-  "repeating-linear-gradient(-45deg, #2a302c 0 2px, transparent 2px 9px)",
-  "radial-gradient(#2a302c 1.5px, transparent 1.6px) 0 0/9px 9px",
-  "repeating-linear-gradient(0deg, #2a302c 0 2px, transparent 2px 8px)",
-  "repeating-linear-gradient(90deg, #2a302c 0 2px, transparent 2px 8px)",
-  "conic-gradient(from 45deg, #2a302c 25%, transparent 0 50%, #2a302c 0 75%, transparent 0) 0 0/14px 14px",
-];
-
+/* Illustrated portrait on a lime "character select" tile. Portraits are remixes of the CC0
+   "Notionists" set by Zoish (https://heyzoish.gumroad.com/l/notionists) — drawings, not photos of real people.
+   Falls back to initials if the image can't load. */
 export function ProviderAvatar({ p, size = "md" }: { p: Provider; size?: "sm" | "md" | "lg" }) {
+  const [broken, setBroken] = useState(false);
   const s = size === "lg" ? "size-24 text-3xl" : size === "sm" ? "size-11 text-base" : "size-16 text-xl";
   return (
     <div
-      className={cn("notch-sm relative grid shrink-0 place-items-center bg-raised font-display font-bold text-foreground", s)}
-      style={{ background: `${PATTERNS[p.id % PATTERNS.length]}, var(--raised)` }}
+      className={cn("notch-sm relative grid shrink-0 place-items-center overflow-hidden bg-primary font-display font-bold text-primary-foreground", s)}
       aria-hidden="true"
     >
-      <span className="relative">{initials(p.name)}</span>
-      <span className="absolute bottom-0 left-0 h-[3px] w-1/2 bg-primary" />
+      {broken ? (
+        <span>{initials(p.name)}</span>
+      ) : (
+        <img
+          src={`${import.meta.env.BASE_URL}img/providers/${p.id}.svg`}
+          alt=""
+          className="absolute inset-0 size-full translate-y-[6%] scale-[1.12] object-cover"
+          onError={() => setBroken(true)}
+          draggable={false}
+        />
+      )}
+      <span className="absolute bottom-0 left-0 h-[3px] w-1/2 bg-background" />
     </div>
   );
 }

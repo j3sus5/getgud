@@ -1,12 +1,42 @@
 /* Questionnaire building blocks on top of Watermelon primitives (Label, Button). Static, no motion. */
 import type { ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Check, Info } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { WHY, type Effect } from "@/lib/research";
+
+export const EFFECT_STYLE: Record<Effect, string> = {
+  Filter: "border-primary text-primary",
+  Score: "border-line-strong text-foreground",
+  Context: "border-border text-muted-foreground",
+};
+
+/** Inline "Why we ask" note with the research behind a question. Native <details>: no JS, no animation. */
+export function WhyWeAsk({ k }: { k: keyof typeof WHY }) {
+  const r = WHY[k];
+  if (!r) return null;
+  return (
+    <details className="group">
+      <summary className="hud inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <Info className="size-3.5" /> Why we ask
+        <span className={cn("ml-1 border px-1.5 py-px text-[10px] tracking-wider", EFFECT_STYLE[r.effect])}>{r.effect}</span>
+      </summary>
+      <p className="mt-2 border-l-2 border-primary bg-card px-3 py-2.5 text-sm leading-relaxed text-foreground/90">
+        {r.why}
+        {r.sources.map((s, i) => (
+          <span key={s.href}>
+            {i === 0 ? " " : " · "}
+            <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">{s.label}</a>
+          </span>
+        ))}
+      </p>
+    </details>
+  );
+}
 
 export function Field({
-  label, hint, htmlFor, children, optional,
-}: { label: string; hint?: string; htmlFor?: string; children: ReactNode; optional?: boolean }) {
+  label, hint, htmlFor, children, optional, why,
+}: { label: string; hint?: string; htmlFor?: string; children: ReactNode; optional?: boolean; why?: keyof typeof WHY }) {
   return (
     <div className="space-y-2">
       <Label htmlFor={htmlFor} className="text-[15px] font-bold text-foreground">
@@ -15,6 +45,7 @@ export function Field({
       </Label>
       {hint && <p className="-mt-1 text-sm text-muted-foreground">{hint}</p>}
       {children}
+      {why && <WhyWeAsk k={why} />}
     </div>
   );
 }

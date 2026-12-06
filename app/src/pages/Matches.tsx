@@ -124,6 +124,7 @@ export default function Matches() {
                       ))}
                     </ul>
                     <p>No AI, no hidden ranking. You always choose who to book.</p>
+                    <Link to="/research" className="inline-flex items-center gap-1 text-primary underline underline-offset-2">The research behind each question and weight</Link>
                   </div>
                 )}
               </div>
