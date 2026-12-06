@@ -3,10 +3,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-// base "./" so the build works from any folder, including GitHub Pages (/getgud/).
-export default defineConfig({
-  base: "./",
+// Production builds are served from GitHub Pages at https://j3sus5.github.io/getgud/,
+// so assets need the /getgud/ prefix. The dev server stays at the root (http://localhost:5173/).
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === "build" || isPreview ? "/getgud/" : "/",
   plugins: [react(), tailwindcss()],
-  resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
+  resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
   server: { host: true, port: 5173 },
-});
+}));
