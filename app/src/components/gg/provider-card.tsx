@@ -1,0 +1,124 @@
+/* The game-style provider card: the piece the whole identity is built outward from.
+   Layout: class label + match rating (top), initials avatar, name/credentials,
+   "why this match" line, stat rows (like a player card), and tags. */
+import { BadgeCheck, Gamepad2, Clock, Wallet, Video } from "lucide-react";
+import { Link } from "react-router-dom";
+import { GAMES, FORMATS, type Provider } from "@/lib/data";
+import { fmtD, fmtH, nextOpen, priceLine, type MatchResult } from "@/lib/match";
+import type { Answers } from "@/lib/answers";
+import { initials } from "@/lib/data";
+import { cn } from "@/lib/utils";
+
+/* Six grayscale patterns so avatars differ without adding colors. */
+const PATTERNS = [
+  "repeating-linear-gradient(45deg, #2a302c 0 2px, transparent 2px 9px)",
+  "repeating-linear-gradient(-45deg, #2a302c 0 2px, transparent 2px 9px)",
+  "radial-gradient(#2a302c 1.5px, transparent 1.6px) 0 0/9px 9px",
+  "repeating-linear-gradient(0deg, #2a302c 0 2px, transparent 2px 8px)",
+  "repeating-linear-gradient(90deg, #2a302c 0 2px, transparent 2px 8px)",
+  "conic-gradient(from 45deg, #2a302c 25%, transparent 0 50%, #2a302c 0 75%, transparent 0) 0 0/14px 14px",
+];
+
+export function ProviderAvatar({ p, size = "md" }: { p: Provider; size?: "sm" | "md" | "lg" }) {
+  const s = size === "lg" ? "size-24 text-3xl" : size === "sm" ? "size-11 text-base" : "size-16 text-xl";
+  return (
+    <div
+      className={cn("notch-sm relative grid shrink-0 place-items-center bg-raised font-display font-bold text-foreground", s)}
+      style={{ background: `${PATTERNS[p.id % PATTERNS.length]}, var(--raised)` }}
+      aria-hidden="true"
+    >
+      <span className="relative">{initials(p.name)}</span>
+      <span className="absolute bottom-0 left-0 h-[3px] w-1/2 bg-primary" />
+    </div>
+  );
+}
+
+export function KindBadge({ p }: { p: Provider }) {
+  const label = p.kind === "perf" ? "Certified coach" : p.meds ? "Psychiatrist" : p.kind === "both" ? "Licensed + CMPC" : "Licensed clinician";
+  return (
+    <span className="inline-flex items-center gap-1 text-xs font-bold text-primary">
+      <BadgeCheck className="size-3.5" /> Verified · {label}
+    </span>
+  );
+}
+
+export function MatchRing({ value }: { value: number }) {
+  return (
+    <div className="text-right leading-none">
+      <div className="font-display text-3xl font-bold tabnum text-primary">{value}</div>
+      <div className="hud mt-1">Match</div>
+    </div>
+  );
+}
+
+function Stat({ icon: Icon, label, value }: { icon: typeof Clock; label: string; value: string }) {
+  return (
+    <div className="flex items-start gap-2 border-t py-2 text-sm">
+      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <span className="hud w-[68px] shrink-0 pt-0.5">{label}</span>
+      <span className="min-w-0 flex-1 text-foreground">{value}</span>
+    </div>
+  );
+}
+
+export function ProviderCard({
+  r,
+  a,
+  rank,
+  className,
+  compact,
+}: {
+  r: MatchResult;
+  a: Answers;
+  rank?: number;
+  className?: string;
+  compact?: boolean;
+}) {
+  const p = r.p;
+  const n = nextOpen(p, a);
+  const games = p.games.length ? p.games.slice(0, 3).map((g) => GAMES[g]).join(", ") : "All titles";
+  return (
+    <Link
+      to={`/provider/${p.id}`}
+      className={cn(
+        "notch group relative flex flex-col bg-card p-4 text-left no-underline outline-offset-4 transition-colors hover:bg-[#181d1a]",
+        "border border-border",
+        className,
+      )}
+    >
+      {/* top strip */}
+      <div className="mb-3 flex items-center justify-between">
+        <span className="hud">
+          {rank != null && <span className="mr-2 text-primary">#{rank}</span>}
+          {p.cls}
+        </span>
+        <span className="hud">{p.yrs} yrs exp</span>
+      </div>
+
+      <div className="flex items-start gap-3">
+        <ProviderAvatar p={p} />
+        <div className="min-w-0 flex-1">
+          <h3 className="text-lg text-foreground">{p.name}</h3>
+          <p className="truncate text-xs text-muted-foreground">{p.cred} · {p.pronouns}</p>
+          <div className="mt-1"><KindBadge p={p} /></div>
+        </div>
+        <MatchRing value={r.total} />
+      </div>
+
+      {/* why this match */}
+      <p className="mt-3 border-l-2 border-primary bg-lime-soft px-3 py-2 text-sm text-foreground">
+        <span className="hud mr-1 text-primary">Why</span> {r.whyLine}
+      </p>
+
+      {!compact && (
+        <div className="mt-3">
+          <Stat icon={Gamepad2} label="Knows" value={games} />
+          <Stat icon={Clock} label="Next open" value={n ? `${fmtD(n.d, true)}, ${fmtH(n.h)}` : "Full for 2 weeks"} />
+          <Stat icon={Video} label="Sessions" value={p.formats.map((f) => FORMATS[f]).join(" · ")} />
+          <Stat icon={Wallet} label="Cost" value={priceLine(p, a)} />
+        </div>
+      )}
+      {r.minus[0] && <p className="mt-2 text-xs text-amber">Heads up: {r.minus[0]}</p>}
+    </Link>
+  );
+}

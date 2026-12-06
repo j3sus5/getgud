@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+/* =========================================================================
+   GetGud — "Ready Check" identity
+   Dark, slightly green-tinted neutrals + one accent: ready-check lime.
+   Display: Chakra Petch (squared HUD letterforms). Body: Atkinson Hyperlegible Next.
+   Every Watermelon + Skiper component reads these tokens, so they all match.
+   ========================================================================= */
+
+:root {
+  --radius: 6px;
+
+  --background: #0d0f0e;
+  --foreground: #e8ece9;
+  --card: #151917;
+  --card-foreground: #e8ece9;
+  --popover: #1e2320;
+  --popover-foreground: #e8ece9;
+
+  --primary: #c8f169;            /* ready-check lime: primary actions, active step, match %, verified */
+  --primary-foreground: #0d0f0e;
+  --secondary: #1e2320;
+  --secondary-foreground: #e8ece9;
+  --muted: #1a1e1c;
+  --muted-foreground: #9aa39d;
+  --accent: #232925;              /* hover surface (shadcn's "accent" = hover, not brand) */
+  --accent-foreground: #e8ece9;
+  --destructive: #f2b33d;         /* amber: the only other hue. Warnings + crisis */
+  --border: #2a302c;
+  --input: #2a302c;
+  --ring: #c8f169;
+
+  --raised: #1e2320;
+  --line-strong: #3a423d;
+  --lime-soft: rgba(200, 241, 105, 0.1);
+  --amber: #f2b33d;
+  --amber-soft: rgba(242, 179, 61, 0.1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-raised: var(--raised);
+  --color-line-strong: var(--line-strong);
+  --color-lime-soft: var(--lime-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+
+  --radius-sm: 3px;
+  --radius-md: var(--radius);
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
+
+  --font-sans: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-display: "Chakra Petch", "Atkinson Hyperlegible Next", sans-serif;
+  --font-geist: var(--font-display);
+}
+
+* { border-color: var(--border); }
+html, body { overflow-x: clip; }
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; margin: 0; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+::selection { background: var(--primary); color: var(--primary-foreground); }
+
+@layer components {
+  /* Notched corner: the game-menu signature. Used on primary buttons and provider cards. */
+  .notch {
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .notch-sm {
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+  /* HUD label: small uppercase display-font caption */
+  .hud {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .tabnum { font-variant-numeric: tabular-nums; }
+  /* Faint scanline grid used only on the landing hero + card backs */
+  .grid-bg {
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: -1px -1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
