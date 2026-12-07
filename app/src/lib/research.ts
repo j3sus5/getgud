@@ -20,7 +20,7 @@ const S = {
   birch: { label: "Birch et al., 2022", href: "https://eprints.chi.ac.uk/id/eprint/7278/" },
   nace: { label: "NACE, 2024", href: "https://en.wikipedia.org/wiki/National_Association_of_Collegiate_Esports" },
   smith19: { label: "Smith, Birch & Bright, 2019", href: "https://eprints.chi.ac.uk/id/eprint/4862/" },
-  espn: { label: "ESPN, 2019", href: "https://africa.espn.com/esports/story/_/id/26458054/citing-mental-health-fuel-effect-retires-overwatch" },
+  espn: { label: "ESPN, 2019", href: "https://www.espn.com/gaming/story/_/id/26458054/citing-mental-health-fuel-effect-retires-overwatch" },
   sportsnaut: { label: "Sportsnaut, 2022", href: "https://sportsnaut.com/evil-geniuses-danny-taking-mental-health-break/" },
   betterhelp: { label: "BetterHelp", href: "https://www.betterhelp.com/advice/general/betterhelp-insurance-tips-and-betterhelp-benefits/" },
   talkspace: { label: "Talkspace", href: "https://www.talkspace.com/blog/blog-how-much-talkspace-costs/" },
